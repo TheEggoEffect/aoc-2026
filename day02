@@ -11,7 +11,7 @@ inp = inp.split(",")
 inp.pop(-1)
 for i in range(len(inp)):
     inp[i] = int(inp[i])
-#Opens the input file and converts all waypoints into their corresponding modular values
+//Opens the input file and converts all waypoints into their corresponding modular values
 
 current = 0
 total = 0
