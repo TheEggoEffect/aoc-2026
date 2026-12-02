@@ -4,7 +4,7 @@ file.close()
 inp = inp.split("\n")
 for i in range(len(inp)):
     inp[i] = int(inp[i])
-#Opens the input file and converts it into a list of integers
+//Opens the input file and converts it into a list of integers
 
 max1 = max(inp)
 occurs = []
@@ -14,7 +14,7 @@ while i <= max1:
     i += 1
 for i in inp:
     occurs[i] += 1
-#Makes a list to record how many times a given value occurs in inp. E.g. if the value 420 appears 3 times, occurs[420] will be 3.
+//Makes a list to record how many times a given value occurs in inp. E.g. if the value 420 appears 3 times, occurs[420] will be 3.
 
 final = []
 max2 = max(occurs)
@@ -23,16 +23,15 @@ while len(final) < 3:
         if occurs[i] == max2 and occurs[i] not in final:
             final.append(i)
     max2 -= 1
-#Runs through occurs and records all values that occur the maximum number of times in inp. If there aren't 3 such values yet, looks for values that occur that often minus 1. Originally I did a "for i in occurs" loop but that didn't work quite right, not sure why.
+//Runs through occurs and records all values that occur the maximum number of times in inp. If there aren't 3 such values yet, looks for values that occur that often minus 1. Originally I did a "for i in occurs" loop but that didn't work quite right, not sure why.
 
 sol = 1
 for i in final:
     sol *= i
 print(sol)
-#Finally, multiplies all values in final together
+//Finally, multiplies all values in final together
 
-
-#Solution for part 2; same code, just look for the rarest values in inp (which correspond to the lowest values in occurs). This does require getting rid of all the 0s in occurs, though...
+//Solution for part 2; same code, just look for the rarest values in inp (which correspond to the lowest values in occurs). This does require getting rid of all the 0s in occurs, though...
 
 file = open("aoc2026 day 1 input.txt")
 inp = file.read()
@@ -40,7 +39,7 @@ file.close()
 inp = inp.split("\n")
 for i in range(len(inp)):
     inp[i] = int(inp[i])
-#Opens the input file and converts it into a list of integers
+//Opens the input file and converts it into a list of integers
 
 max1 = max(inp)
 occurs = []
@@ -50,13 +49,13 @@ while i <= max1:
     i += 1
 for i in inp:
     occurs[i] += 1
-#Makes a list to record how many times a given value occurs in inp. E.g. if the value 420 appears 3 times, occurs[420] will be 3.
+//Makes a list to record how many times a given value occurs in inp. E.g. if the value 420 appears 3 times, occurs[420] will be 3.
 
 occursminus0 = []
 for i in occurs:
     if i != 0:
         occursminus0.append(i)
-#There are values that never appear in inp and therefore have a 0 in occurs, but we only care about those with >= 1 in occurs. 
+//There are values that never appear in inp and therefore have a 0 in occurs, but we only care about those with >= 1 in occurs. 
 
 final2 = []
 min1 = min(occursminus0)
@@ -65,10 +64,10 @@ while len(final2) < 3:
         if occurs[i] == min1 and occurs[i] not in final2:
             final2.append(i)
     min1 += 1
-#Runs through occurs and records all values that occur the minimum number of times in inp. If there aren't 3 such values yet, looks for values that occur that often plus 1. Originally I did a "for i in occurs" loop but that didn't work quite right, not sure why.
+//Runs through occurs and records all values that occur the minimum number of times in inp. If there aren't 3 such values yet, looks for values that occur that often plus 1. Originally I did a "for i in occurs" loop but that didn't work quite right, not sure why.
 
 sol = 1
 for i in final2:
     sol *= i
 print(sol)
-#Finally, multiplies all values in final together
+//Finally, multiplies all values in final together
