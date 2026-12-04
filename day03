@@ -1,0 +1,96 @@
+file = open("aoc2026 day 3 input.txt")
+inp = file.read()
+file.close()
+inp = inp.replace(".", "0,")
+inp = inp.replace("#", "1,")
+inp = inp.split("\n")
+for i in range(len(inp)):
+    inp[i] = inp[i].split(",")
+    inp[i].pop(-1)
+    for j in range(len(inp[i])):
+        inp[i][j] = int(inp[i][j])
+#Opens the input file, replaces all holes with 0 and trees with 1, and turns it into an array 
+
+squares = 0
+for i in range(len(inp) - 1):
+    for j in range(len(inp[i]) - 1):
+        #Scanning through the grid to look for a left vertex. The -1s are there to avoid double counting the bottom and rightward edges; we ONLY want this logic to trigger on the upper left vertex
+        if inp[i][j] == 1:
+            for k in range(len(inp[i])):
+                if inp[i][k] == 1 and k > j and i + k - j < len(inp) and inp[i + k - j][j] and inp[i + k - j][k] == 1:
+                #Looking for a vertex to the right of our target, as well as a pair of vertices a side length's (i.e. k - j) below them. Also don't trigger if there isn't enough space below to complete the square
+                    squares += 1
+print(squares)
+
+#Part 2
+file = open("aoc2026 day 3 input.txt")
+inp = file.read()
+file.close()
+inp = inp.replace(".", "0,")
+inp = inp.replace("#", "1,")
+inp = inp.split("\n")
+for i in range(len(inp)):
+    inp[i] = inp[i].split(",")
+    inp[i].pop(-1)
+    for j in range(len(inp[i])):
+        inp[i][j] = int(inp[i][j])
+#Opens the input file, replaces all holes with 0 and trees with 1, and turns it into an array
+
+coords = []
+index = 0
+for i in range(len(inp)):
+    for j in range(len(inp[i])):
+        if inp[i][j] == 1:
+            coords.append([index, i, j])
+            index += 1
+#Get a list of the trees' coordinates and indexes them
+
+def taxidisp(x1, x2, y1, y2):
+    return [x2-x1, y2-y1]
+#Define the taxicab displacement
+
+squares = 0
+#For each tree in the coords list, I check the next tree in the list and test if it can form a square. The taxicab displacement between the first two trees will be repeated for the other two vertices of the square, albeit with some (x, y) -> (-y, x)-esque translations.  
+for i in coords:
+    for j in coords[i[0]:-2]:
+        if j[1] > i[1]:
+            #This is if the second vertex is to the right of the first, so if the taxicab displacement between i and j is (x, y), the taxicab displacement between i and k will be (-y, x). 
+            disp1 = taxidisp(i[1], j[1], i[2], j[2])
+            flag = 0
+            #I set a flag here to terminate the following loop once a square is found, since each i-j pair can only correspond to one square. I don't set the flag earlier because an i vertex can be the i vertex of multiple squares.
+            if flag == 0:
+                for k in coords[j[0]:-1]:
+                    disp2 = taxidisp(i[1], k[1], i[2], k[2])
+                    if disp2 == [-disp1[1], disp1[0]]:
+                        for l in coords[k[0]:]:
+                            disp3 = taxidisp(k[1], l[1], k[2], l[2])
+                            if disp3 == disp1:
+                                squares += 1
+                                flag = 1
+        if j[1] > i[1]:
+            #This is if the second vertex is to the right of the first, so if the taxicab displacement between i and j is (x, y), the taxicab displacement between i and k will be (y, -x).
+            disp1 = taxidisp(i[1], j[1], i[2], j[2])
+            flag = 0
+            if flag == 0:
+                for k in coords[j[0]:-1]:
+                    disp2 = taxidisp(i[1], k[1], i[2], k[2])
+                    if disp2 == [disp1[1], -disp1[0]]:
+                        for l in coords[k[0]:]:
+                            disp3 = taxidisp(k[1], l[1], k[2], l[2])
+                            if disp3 == disp1:
+                                squares += 1
+                                flag = 1
+
+#After some testing with the test cases, I discovered that the above code block was missing any squares aligned to the grid. I don't know why. But 
+#fortunately it's an easy fix, just copy and paste the code from part 1 (which counts grid-aligned squares exclusively) and add them together. Ggs
+
+#UPDATE: I believe I simply misunderstood my own system! When I made the coordinates list, I believed i was analogous to x and j was analogous to y, when in reality the inverse is true. It makes sense that this interferes with the logic somehow, but it's 11:30 at night and I need to go to bed. But why would simply reversing the x and y axes break specifically grid-aligned squares? Food for thought. At least I found a solution that (hopefully) works. (As of writing this I'm waiting for the code to execute after adding the grid-aligned code. Four nested `for` loops was a bad idea.)
+for i in range(len(inp) - 1):
+    for j in range(len(inp[i]) - 1):
+        #Scanning through the grid to look for a left vertex. The -1s are there to avoid double counting the bottom and rightward edges; we ONLY want this logic to trigger on the upper left vertex
+        if inp[i][j] == 1:
+            for k in range(len(inp[i])):
+                if inp[i][k] == 1 and k > j and i + k - j < len(inp) and inp[i + k - j][j] and inp[i + k - j][k] == 1:
+                #Looking for a vertex to the right of our target, as well as a pair of vertices a side length's (i.e. k - j) below them. Also don't trigger if there isn't enough space below to complete the square
+                    squares += 1
+print(squares)
