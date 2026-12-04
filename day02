@@ -11,7 +11,7 @@ inp = inp.split(",")
 inp.pop(-1)
 for i in range(len(inp)):
     inp[i] = int(inp[i])
-//Opens the input file and converts all waypoints into their corresponding modular values
+#Opens the input file and converts all waypoints into their corresponding modular values
 
 current = 0
 total = 0
@@ -22,9 +22,9 @@ for i in inp:
         total += 6 + i - current
     current = i
 print(total)
-//We start at a red waypoint (0). If our next waypoint comes after our current position in the sequence, we simply take the difference. If our next waypoint is at or before our destination, we have to complete the loop and THEN walk to the waypoint, so we add 6.
+#We start at a red waypoint (0). If our next waypoint comes after our current position in the sequence, we simply take the difference. If our next waypoint is at or before our destination, we have to complete the loop and THEN walk to the waypoint, so we add 6.
 
-//Solution for part 2:
+#Solution for part 2:
 r = o = y = g = b = v = 0
 for i in inp:
     if i == 0:
@@ -40,9 +40,9 @@ for i in inp:
     if i == 5:
         v += 1
 waypoints = [r, o, y, g, b, v]
-//Counts the number of red, orange, etc waypoints and puts them in a list
+#Counts the number of red, orange, etc waypoints and puts them in a list
 
-//The optimal program looks like rrr...rrrvvv...vvvbbb...bbb etc. For the bulk, we simply get 6 for each entry, so total = 6 * sum(waypoints). However, each boundary (rv, vb, bg, etc) only gives 5, so we subtract the number of waypoint colors different from the starting color from the sum, then add 5 * the number of boundaries between adjacent colors. HOWEVER, we still have not accounted for the possibility of not having any of a given waypoint color! In my input file, I don't have any blue waypoints; this possibility causes great headache. For example, the boundary between colors on either side of the missing color only gives 4 distance, and there are fewer of the normal boundaries so we can't simply say there will be 5 boundaries with 5 distance each. I'm sure there's an elegant solution to account for all possible permutations of zeroes, but I can't/don't feel like  doing all that. This solution works for my input, we're good.
+#The optimal program looks like rrr...rrrvvv...vvvbbb...bbb etc. For the bulk, we simply get 6 for each entry, so total = 6 * sum(waypoints). However, each boundary (rv, vb, bg, etc) only gives 5, so we subtract the number of waypoint colors different from the starting color from the sum, then add 5 * the number of boundaries between adjacent colors. HOWEVER, we still have not accounted for the possibility of not having any of a given waypoint color! In my input file, I don't have any blue waypoints; this possibility causes great headache. For example, the boundary between colors on either side of the missing color only gives 4 distance, and there are fewer of the normal boundaries so we can't simply say there will be 5 boundaries with 5 distance each. I'm sure there's an elegant solution to account for all possible permutations of zeroes, but I can't/don't feel like  doing all that. This solution works for my input, we're good.
 zeroes = 0
 for i in waypoints:
     if i == 0:
