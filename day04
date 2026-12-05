@@ -1,0 +1,86 @@
+file = open("aoc2026 day 4 input.txt")
+inp = file.read()
+file.close()
+inp = inp.split("\n")
+for i in range(len(inp)):
+    inp[i] = list(inp[i])
+#Turn the puzzle input into lists because I like lists :)
+
+total = 0
+for i in inp:
+    colors = []
+    for j in i:
+        if j != '?' and j not in colors:
+            colors.append(j)
+            #We want to know what colors are present to place a lower bound on the instruction length.
+    minlen = len(colors)
+    if minlen == 0:
+        minlen = 1
+        #If the code consists of all ?s, len(colors) will be 0, but the code still has an instruction length of 1.
+    maxlen = len(i)
+
+    #Start by considering a pattern that is the minimum length. If this pattern length is valid, if we check the 0th element, and the "0 + current pattern length"th element, and so on down the code, they should all be the same (except ?s since they can be any color). If they ARE all the same, we do the same with the 1th element, then the "1 + current pattern length"th element, and so on. If all these checks pass, we've found the shortest instruction! If one of them fails, we need to increase current length by 1 to check for a longer pattern. If nothing passes and our current pattern length is as long as the code itself, then that must be the instruction length; it doesn't repeat at all. 
+    currentlen = minlen
+    while currentlen <= maxlen:
+        for j in range(currentlen):
+            test = []
+            pos = j
+            while pos < len(i):
+                if i[pos] != '?':
+                    test.append(i[pos])
+                pos += currentlen
+            if not all(x == test[0] for x in test):
+                currentlen += 1
+                break
+        else:
+            total += currentlen
+            break
+    else:
+        total += maxlen
+print(total)
+
+#Part 2:
+file = open("aoc2026 day 4 input.txt")
+inp = file.read()
+file.close()
+inp = inp.replace("?", "?,")
+inp = inp.replace("r", "r,")
+inp = inp.replace("o", "o,")
+inp = inp.replace("y", "y,")
+inp = inp.replace("g", "g,")
+inp = inp.replace("b", "b,")
+inp = inp.replace("v", "v,")
+inp = inp.replace("\n", "")
+inp = inp.split(",")
+inp.pop(-1)
+#Turns the list of many codes into a single really big code that can be parsed the same as the codes from earlier
+
+colors = []
+for i in inp:
+    if i != '?' and i not in colors:
+        colors.append(i)
+        #We want to know what colors are present to place a lower bound on the instruction length.
+minlen = len(colors)
+if minlen == 0:
+    minlen = 1
+    #If the code consists of all ?s, len(colors) will be 0, but the code still has an instruction length of 1.
+maxlen = len(inp)
+
+#Start by considering a pattern that is the minimum length. If this pattern length is valid, if we check the 0th element, and the "0 + current pattern length"th element, and so on down the code, they should all be the same (except ?s since they can be any color). If they ARE all the same, we do the same with the 1th element, then the "1 + current pattern length"th element, and so on. If all these checks pass, we've found the shortest instruction! If one of them fails, we need to increase current length by 1 to check for a longer pattern. If nothing passes and our current pattern length is as long as the code itself, then that must be the instruction length; it doesn't repeat at all. 
+currentlen = minlen
+while currentlen <= maxlen:
+    for i in range(currentlen):
+        test = []
+        pos = i
+        while pos < len(inp):
+            if inp[pos] != '?':
+                test.append(inp[pos])
+            pos += currentlen
+        if not all(x == test[0] for x in test):
+            currentlen += 1
+            break
+    else:
+        print(currentlen)
+        break
+else:
+    print(maxlen)
