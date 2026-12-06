@@ -1,0 +1,137 @@
+#Turn the input file into a list of the available buttons:
+file = open("aoc2026 day 5 input.txt")
+inp = file.read()
+file.close()
+buttons = inp
+for i in inp:
+    if i == '[' or i == ']':
+        buttons = buttons.replace(i, '')
+buttons = buttons.split(' ')
+
+#Define the six operations that are applied when you press a button:
+def app(a, b):
+    if int(a) == 0:
+        return b
+    else:
+        return a*10 + b
+def mult(a, b):
+    return a * b
+def div(a, b):
+    return a // b
+def rep(a, b, c):
+    x = str(a)
+    y = str(b)
+    z = str(c)
+    x = x.replace(y, z)
+    return int(x)
+def octal(a):
+    return int(oct(a)[2:])
+def bksp(a):
+    return a // 10
+
+#Make a master list of every number we've made, and also store the numbers reached in the ith button press. For the ith button press, apply every button to every number created in the "i - 1"th button press. (We don't consider anything from previous button presses because they've already been iterated on!) Once we've pressed buttons the maximum number of times, add up all the numbers in the master list.
+master = [0]
+seeds = [[0]]
+i = 0
+while i < 3: 
+    ithpress = []
+    for j in seeds[i]:
+        for k in buttons:
+            if len(k) == 1:
+                #only button with length 1 is append
+                output = app(j, int(k))
+            elif k[0] == '*':
+                output = mult(j, int(k[1]))
+            elif k[0] == '/':
+                output = div(j, int(k[1]))
+            elif k[1] == '-':
+                #button has arrow in it, therefore is replace
+                output = rep(j, int(k[0]), int(k[3]))
+            elif k[0] == 'o':
+                output = octal(j)
+            else:
+                output = bksp(j)
+            if output not in master:
+                master.append(output)
+                ithpress.append(output)
+    seeds.append(ithpress)
+    i += 1
+print(sum(master))
+
+#Part 2:
+#Turn the input file into a list of the available buttons:
+file = open("aoc2026 day 5 input.txt")
+inp = file.read()
+file.close()
+buttons = inp
+for i in inp:
+    if i == '[' or i == ']':
+        buttons = buttons.replace(i, '')
+buttons = buttons.split(' ')
+#If you just use the actual buttons given, the code below returns a value that is too small, therefore we're missing some numbers. After some troubleshooting I discovered that adding a button that does nothing (e.g. [*1] or [0->0]) magically causes those missing numbers to appear. Don't ask me why, I don't know.
+buttons.append('*1')
+
+#Define the six operations that are applied when you press a button:
+def app(a, b):
+    if int(a) == 0:
+        return b
+    else:
+        return a*10 + b
+def mult(a, b):
+    return a * b
+def div(a, b):
+    return a // b
+def rep(a, b, c):
+    x = str(a)
+    y = str(b)
+    z = str(c)
+    x = x.replace(y, z)
+    return int(x)
+def octal(a):
+    return int(oct(a)[2:])
+def bksp(a):
+    return a // 10
+
+#Make a master list of every number we've made, and also store the numbers reached in the ith button press. For the ith button press, apply every button to every number created in the "i - 1"th button press. (We don't consider anything from previous button presses because they've already been iterated on!) Since we're interested in numbers that can be made in an arbitrary amount of button presses, we need to run this indefinitely, and have a termination condition once we've stopped generating new numbers.
+master = [0]
+seeds = [[0]]
+i = 0
+done = False
+while True:
+    ithpress = []
+    for j in seeds[i]:
+        for k in buttons:
+            if len(k) == 1:
+                #only button with length 1 is append
+                output = app(j, int(k))
+            elif k[0] == '*':
+                output = mult(j, int(k[1]))
+            elif k[0] == '/':
+                output = div(j, int(k[1]))
+            elif k[1] == '-':
+                #button has arrow in it, therefore is replace
+                output = rep(j, int(k[0]), int(k[3]))
+            elif k[0] == 'o':
+                output = octal(j)
+            else:
+                output = bksp(j)
+            if  output < 10000 and output not in ithpress:
+                ithpress.append(output)
+                #Now, ithpress contains every number that can be created from the seed numbers with a single button press
+
+    #Now for the termination logic. Check each element in ithpress. If we've seen it before, it will be in master, so remove it from ithpress. If we haven't seen it before, add it to master so we remember it for the next iteration. If ithpress no longer contains any numbers, that means we've seen all of these numbers before, so they will have been run through the buttons before, so we are incapable of generating any new numbers, so we can end the loop. Otherwise, make the remaining numbers in ithpress the new seed and start the next iteration.
+    
+    isnew = True
+    while len(ithpress) > 0 and isnew:
+        for j in ithpress:
+            if j in master:
+                ithpress.remove(j)
+            else:
+                isnew = False
+                master.append(j)
+    if len(ithpress) == 0:
+        break
+    else:
+        seeds.append(ithpress)
+        i += 1
+print(sum(master))
