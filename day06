@@ -1,0 +1,217 @@
+file = open("aoc2026 day 6 input.txt")
+inp = file.read()
+file.close()
+
+#Make a list of all the lights in the square. We don't know if it's just all integers - for example, if there are 49 lights then light "10" might be missing and replaced with light "3 billion", so this is useful.
+lights = []
+raw = inp.split('\n')
+for i in range(len(raw)):
+    raw[i] = raw[i].replace('-', ',')
+    raw[i] = raw[i].split(',')
+    for j in range(len(raw[i])):
+        raw[i][j] = int(raw[i][j])
+        if raw[i][j] not in lights:
+            lights.append(raw[i][j])
+#lights.sort()
+
+#Use the instructions (our input) to generate a list of each light and all its connections. The indices of lights and conns correspond to each other.
+instr = inp.split('\n')
+for i in range(len(instr)):
+    instr[i] = instr[i].split('-')
+    instr[i][0] = int(instr[i][0])
+    instr[i][1] = instr[i][1].split(',')
+    for j in range(len(instr[i][1])):
+        instr[i][1][j] = int(instr[i][1][j])
+instr.sort()
+conns = []
+for i in range(len(lights)):
+    conns.append([lights[i], []])
+for i in instr:
+    ind1 = lights.index(i[0])
+    for j in i[1]:
+        ind2 = lights.index(j)
+        if len(conns[ind1]) < 100 and j not in conns[ind1][1]:
+            conns[ind1][1].append(j)
+        if lights[ind1] not in conns[ind2][1]:
+            conns[ind2][1].append(lights[ind1])
+
+#Find a light with only two connections; this must be a corner. Pick one of its connections, add them both to the edge. Now look at the second light's connections. One of them will already be in edges; one of them will have four connections of its own, making it a center light; and one of them will have three connections, making it another edge light. Add that light to edge and repeat. Eventually, we'll find another corner light (it has two connections), which means we've completed this edge.
+for i in conns:
+    if len(i[1]) == 2:
+        corner = i[0]
+        cornerind = conns.index(i)
+        break
+nextind = lights.index(conns[cornerind][1][0])
+edge = [corner, lights[nextind]]
+foundcorner = False
+while not foundcorner:
+    for i in conns[nextind][1]:
+        if i not in edge:
+            if len(conns[lights.index(i)][1]) == 3:
+                edge.append(i)
+                nextind = lights.index(i)
+            if len(conns[lights.index(i)][1]) == 2:
+                edge.append(i)
+                foundcorner = True
+                break
+
+#We're going to build a pillar down to the center of the square, starting from the midpoint of the edge we just made. This midpoint starts as the previous tip of the pillar. prevl and prevr are the points left and right of prevtip (at first, these are to the left and right of the edge midpoint). The first tip will be the only point in prevtip's connections not in edge.
+halflen = len(edge) // 2
+midpoint = edge[halflen]
+prevtip = midpoint
+prevl = edge[halflen - 1]
+prevr = edge[halflen + 1]
+for i in conns[lights.index(midpoint)][1]:
+    if i not in edge:
+        tip = i
+
+#The first tip is in the 1th layer of the square; the center will be in the halflen-th layer. We look at prevl's connections and check if they're shared with tip. One of them will be prevtip, so ignore it; one of them will be the point to the left of tip, so make that l. Repeat for prevr and r, respectively. Finally look at tip's connections. One of them will be l, one will be r, and one will be prevtip; ignore all these. The last one will become the next tip of the pillar, and tip, l, and r become the prevtip, prevl, and prevr for the next iteration.
+i = 1       
+while i != halflen:
+    for j in conns[lights.index(prevl)][1]:
+        if j in conns[lights.index(tip)][1] and j != prevtip:
+            l = j
+            break
+    for j in conns[lights.index(prevr)][1]:
+        if j in conns[lights.index(tip)][1] and j != prevtip:
+            r = j
+            break
+    for j in conns[lights.index(tip)][1]:
+        if j != l and j != r and j != prevtip:
+            newtip = j
+            break
+    prevtip = tip
+    prevl = l
+    prevr = r
+    tip = newtip
+    i += 1
+print(tip)
+
+#Part 2:
+file = open("aoc2026 day 6 input.txt")
+inp = file.read()
+file.close()
+
+#Make a list of all the lights in the square. We don't know if it's just all integers - for example, if there are 49 lights then light "10" might be missing and replaced with light "3 billion", so this is useful.
+lights = []
+raw = inp.split('\n')
+for i in range(len(raw)):
+    raw[i] = raw[i].replace('-', ',')
+    raw[i] = raw[i].split(',')
+    for j in range(len(raw[i])):
+        raw[i][j] = int(raw[i][j])
+        if raw[i][j] not in lights:
+            lights.append(raw[i][j])
+#lights.sort()
+
+#Use the instructions (our input) to generate a list of each light and all its connections. The indices of lights and conns correspond to each other.
+instr = inp.split('\n')
+for i in range(len(instr)):
+    instr[i] = instr[i].split('-')
+    instr[i][0] = int(instr[i][0])
+    instr[i][1] = instr[i][1].split(',')
+    for j in range(len(instr[i][1])):
+        instr[i][1][j] = int(instr[i][1][j])
+instr.sort()
+conns = []
+for i in range(len(lights)):
+    conns.append([lights[i], []])
+for i in instr:
+    ind1 = lights.index(i[0])
+    for j in i[1]:
+        ind2 = lights.index(j)
+        if len(conns[ind1]) < 100 and j not in conns[ind1][1]:
+            conns[ind1][1].append(j)
+        if lights[ind1] not in conns[ind2][1]:
+            conns[ind2][1].append(lights[ind1])
+
+#Find a light with only two connections; this must be a corner. Pick one of its connections, add them both to the edge. Now look at the second light's connections. One of them will already be in edges; one of them will have four connections of its own, making it a center light; and one of them will have three connections, making it another edge light. Add that light to edge and repeat. Eventually, we'll find another corner light (it has two connections), which means we've completed this edge.
+for i in conns:
+    if len(i[1]) == 2:
+        corner = i[0]
+        cornerind = conns.index(i)
+        break
+nextind = lights.index(conns[cornerind][1][0])
+edge = [corner, lights[nextind]]
+foundcorner = False
+while not foundcorner:
+    for i in conns[nextind][1]:
+        if i not in edge:
+            if len(conns[lights.index(i)][1]) == 3:
+                edge.append(i)
+                nextind = lights.index(i)
+            if len(conns[lights.index(i)][1]) == 2:
+                edge.append(i)
+                foundcorner = True
+                break
+
+#First we need to construct the second row:
+row2 = []
+for i in edge:
+    for j in conns[lights.index(i)][1]:
+        if j not in edge:
+            row2.append(j)
+array = [edge, row2]
+
+#Now we can construct the remaining rows:
+while len(array) < len(edge):
+    prevrow = array[-1]
+    prev2row = array[-2]
+    nextrow = []
+    for i in prevrow:
+        for j in conns[lights.index(i)][1]:
+            if j not in prevrow and j not in prev2row:
+                nextrow.append(j)
+    array.append(nextrow)
+
+#Now we get the coordinates within the array of 2026, 1, 2, and 3
+coords = [[], [], [], []]
+for i in range(len(array)):
+    for j in range(len(array[i])):
+        if array[i][j] == 2026:
+            x0 = i
+            y0 = j
+            coords[0] = [x0, y0]
+        if array[i][j] == 1:
+            x1 = i
+            y1 = j
+            coords[1] = [x1, y1]
+        if array[i][j] == 2:
+            x2 = i
+            y2 = j
+            coords[2] = [x2, y2]
+        if array[i][j] == 3:
+            x3 = i
+            y3 = j
+            coords[3] = [x3, y3]
+
+#I don't have an algorithmic solution for the rest of this, where you just plug in your input and it spits out the answer; it was enough for me to fiddle around with the numbers and hardcode a solution based on my findings.
+
+#This is given
+calibr = [[0 ,0], [47, 30], [29, 59], [56, 35]]
+
+#I used this to find the displacement between (x1, y1) and (x2, y2) in my base input and the calibration. The results for the y-coordinates told me that the y-axis in the final arrangement is inverted from what I constructed earlier.
+dx_12a = coords[1][0]-coords[2][0]
+dx_12b = calibr[1][0]-calibr[2][0]
+dy_12a = coords[1][1]-coords[2][1]
+dy_12b = calibr[1][1]-calibr[2][1]
+print(dx_12a)
+print(dx_12b)
+print(dy_12a)
+print(dy_12b)
+
+#Using this to double check the above. The transformation dxn for (xn, yn) from my arrangement to the calibration coordinates should be constant for all n; this is the case if I invert the y-coordinate in my arrangement.
+print('\n')
+dx1 = coords[1][0] - calibr[1][0]
+dy1 = -coords[1][1] - calibr[1][1]
+print(dx1, dy1)
+dx2 = coords[2][0] - calibr[2][0]
+dy2 = -coords[2][1] - calibr[2][1]
+print(dx2, dy2)
+dx3 = coords[3][0] - calibr[3][0]
+dy3 = -coords[3][1] - calibr[3][1]
+print(dx3, dy3)
+
+#Now I just apply the transformation created in the previous step to the coordinates of light 2026 in my arrangement.
+print('\n')
+print('2026 is at coordinates: \n', coords[0][0] - dx1, ',', -coords[0][1] - dy1)
