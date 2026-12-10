@@ -1,0 +1,59 @@
+#Just part 1 for today, part 2 seems to be a little out of my reach.
+
+file = open("aoc2026 day 7 input.txt")
+inp = file.read()
+file.close()
+points = []
+coords = []
+mapp = []
+instr = []
+inp = inp.split('\n')
+for i in range(len(inp)):
+    inp[i] = inp[i].split(' is ')
+    points.append(inp[i][0])
+    coords.append([])
+    instr.append([])
+    mapp.append(inp[i][1])
+
+#If the coordinates of a point is directly given to us we can just add it to coords immediately. Otherwise, make a list of instructions to determine each unknown point from the directions given in the map.
+for i in mapp:
+    if 'at' in i:
+        a = i[3:]
+        a = a.split(',')
+        for j in range(len(a)):
+            a[j] = int(a[j])
+        coords[mapp.index(i)] = a
+    if 'from' in i:
+        a = i.split('from ')
+        b = a[0][:-1]
+        b = b.split(',')
+        for j in range(len(b)):
+            b[j] = int(b[j])
+        b.append(a[1])
+        b.append('displace')
+        instr[mapp.index(i)] = b
+    if 'between' in i:
+        a = i.split('between ')
+        b = a[1].split(' and ')
+        b.append('average')
+        instr[mapp.index(i)] = b
+
+#Run through the instructions for unknown points, updating them if we have enough information to do so
+while coords[points.index('SHOVEL')] == []:
+    for i in range(len(instr)):
+        if 'displace' in instr[i] and instr[i][2] in points and coords[points.index(instr[i][2])] != []:
+            seed = instr[i][2]
+            x = coords[points.index(seed)][0]
+            y = coords[points.index(seed)][1]
+            coords[i] = [x + instr[i][0], y + instr[i][1]]
+        if 'average' in instr[i] and instr[i][0] in points and instr[i][1] in points and coords[points.index(instr[i][0])] != [] and coords[points.index(instr[i][1])] != []:
+            seed1 = instr[i][0]
+            seed2 = instr[i][1]
+            x1 = coords[points.index(seed1)][0]
+            y1 = coords[points.index(seed1)][1]
+            x2 = coords[points.index(seed2)][0]
+            y2 = coords[points.index(seed2)][1]
+            coords[i] = [(x1 + x2)//2, (y1 + y2)//2]
+
+print('FOUND SHOVEL!!! IT IS AT', coords[points.index('SHOVEL')])
+print("Don't forget to remove the space when you submit your answer!")
