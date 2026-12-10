@@ -1,4 +1,4 @@
-#Just part 1 for today, part 2 seems to be a little out of my reach.
+#Just part 1 for today, part 2 seems to be a little out of my reach. I think I know what to do for part 2 but I have no idea how to implement it in code.
 
 file = open("aoc2026 day 7 input.txt")
 inp = file.read()
