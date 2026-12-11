@@ -1,0 +1,53 @@
+file = open("aoc2026 day 8 input.txt")
+inp = file.read()
+file.close()
+inp = inp.split('\n')
+for i in range(len(inp)):
+    inp[i] = inp[i].split(': ')
+startpos = int(inp[1][1])
+passlen = int(inp[2][1])
+
+#Literally just implements the algorithm directly wtf this was so easy
+seed = inp[0][1]
+i = 0
+while len(seed) < startpos + passlen:
+    copy = seed[i:2*i + 1]
+    seed += copy[::-1]
+    i += 1
+print('PASSWORD:', seed[startpos - 1:startpos + passlen - 1])
+
+#Part 2:
+
+file = open("aoc2026 day 8 input.txt")
+inp = file.read()
+file.close()
+inp = inp.split('\n')
+for i in range(len(inp)):
+    inp[i] = inp[i].split(': ')
+startpos = int(inp[1][1]) + 100000000000000
+passlen = int(inp[2][1])
+seed = inp[0][1]
+seedlen = len(seed)
+
+def tri(n):
+    return n * (n - 1) // 2
+#The portion of the password after the seed looks like 122333444455555..., where 1 was created in the first step, 2 in the second, and so on. So, the
+#position of the first-appearing letter from the nth step is n + n-1 + n-2... = n(n + 1) / 2, or the nth triangle number.
+
+password = ''
+for i in range(startpos - 1, startpos + passlen - 1):
+    pos = i
+    #pointer refers to our selected point's position ignoring the original seed
+    pointer = pos - seedlen
+    #We're looking at some point a hundred trillion points away from the seed; we need some way to quickly determine which point it was copied from without reconstructing the string from scratch. Look at pointer, and find the nth triangle number bigger than pointer; our point must therefore have been copied in the n-1th step. Its position in that step is the distance from tri(n), or tri(step + 1) - pointer - 1. (there are lots of -1s here to account for 0-indexing.) The position of this new point from which our old one was copied will be step + steppos - 1 from the start of the seed, since the start of the nth step is at position n-1 in the string. We repeat this process until our new point lies within the original seed, so we can add that letter to the password and move on to the next position a hundred trillion places away.
+    while pos > seedlen - 1:
+        n = 1
+        while tri(n) <= pointer:
+            n += 1
+        step = n - 1
+        steppos = tri(step + 1) - pointer - 1
+        pos = step + steppos - 1
+        pointer = pos - seedlen
+    password += seed[pos]
+
+print('PASSWORD:', password) 
