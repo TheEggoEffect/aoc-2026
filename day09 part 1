@@ -1,0 +1,109 @@
+#I think I see how to solve part 2 but I am very tired; I'll give it a shot at some point.
+file = open("aoc2026 day 9 input.txt")
+inp = file.read()
+file.close()
+inp = inp.split('\n')
+
+#Making the board. Instead of trying to make a hundred different if statements to cover middle points vs. edges, eventually I decided it would be easier to surround the board with #s. 
+board = []
+for i in range(len(inp)):
+    neighbors.append([])
+    for j in range(len(inp[i])):
+        neighbors[i].append([])
+for i in range(len(inp)):
+    board.append('#' + inp[i] + '#')
+row = ''
+while len(row) < len(board[0]):
+    row += '#'
+board.insert(0, row)
+board.append(row)
+
+#Make a list of possible connections each point can make with its neighbors
+neighbors = []
+for i in range(len(board)):
+    neighbors.append([])
+    for j in range(len(board[i])):
+        neighbors[i].append([])
+for i in range(1, len(neighbors) - 1):
+    for j in range(1, len(neighbors[i]) - 1):
+        if board[i][j] != '#':
+            neighbors[i][j] = ['u', 'd', 'l', 'r']
+
+#It will be helpful to have lists of characters that prevent and require connections up, down, left, and right of the point we're looking at:
+blocku = ['#', '-', 'L', 'J']
+blockd = ['#', '-', 'F', '7']
+blockl = ['#', '|', '7', 'J']
+blockr = ['#', '|', 'F', 'L']
+connu = ['|', 'F', '7']
+connd = ['|', 'L', 'J']
+connl = ['-', 'F', 'L']
+connr = ['-', '7', 'J']
+
+#Look at each point and its neighbors. If a neighbor prevents a connection in that direction, remove that direction from our point's neighbors, and record the fact that something about the board has changed. Then, if the point only has two possible connections - or if two neighboring points require a specific connection to this point - we know exactly which trace this point must be. Repeat these steps until the board has stopped changing.
+change = 1
+while change != 0:
+    change = 0
+    for i in range(1, len(neighbors) - 1):
+        for j in range(1, len(neighbors[i]) - 1):
+            if board[i][j] == '.':
+                if board[i-1][j] in blocku and 'u' in neighbors[i][j]:
+                    neighbors[i][j].remove('u')
+                    change += 1
+                if board[i+1][j] in blockd and 'd' in neighbors[i][j]:
+                    neighbors[i][j].remove('d')
+                    change += 1
+                if board[i][j-1] in blockl and 'l' in neighbors[i][j]:
+                    neighbors[i][j].remove('l')
+                    change += 1
+                if board[i][j+1] in blockr and 'r' in neighbors[i][j]:
+                    neighbors[i][j].remove('r')
+                    change += 1
+                if len(neighbors[i][j]) == 2:
+                    if 'u' in neighbors[i][j] and 'd' in neighbors[i][j]:
+                        board[i] = board[i][:j] + '|' + board[i][j+1:]
+                    elif 'l' in neighbors[i][j] and 'r' in neighbors[i][j]:
+                        board[i] = board[i][:j] + '-' + board[i][j+1:]
+                    elif 'd' in neighbors[i][j] and 'r' in neighbors[i][j]:
+                        board[i] = board[i][:j] + 'F' + board[i][j+1:]
+                    elif 'd' in neighbors[i][j] and 'l' in neighbors[i][j]:
+                        board[i] = board[i][:j] + '7' + board[i][j+1:]
+                    elif 'u' in neighbors[i][j] and 'r' in neighbors[i][j]:
+                        board[i] = board[i][:j] + 'L' + board[i][j+1:]
+                    elif 'u' in neighbors[i][j] and 'l' in neighbors[i][j]:
+                        board[i] = board[i][:j] + 'J' + board[i][j+1:]
+                elif board[i-1][j] in connu and board[i+1][j] in connd:
+                    board[i] = board[i][:j] + '|' + board[i][j+1:]
+                elif board[i][j-1] in connl and board[i][j+1] in connr:
+                    board[i] = board[i][:j] + '-' + board[i][j+1:]
+                elif board[i+1][j] in connd and board[i][j+1] in connr:
+                    board[i] = board[i][:j] + 'F' + board[i][j+1:]
+                elif board[i+1][j] in connd and board[i][j-1] in connl:
+                    board[i] = board[i][:j] + '7' + board[i][j+1:]
+                elif board[i-1][j] in connu and board[i][j+1] in connr:
+                    board[i] = board[i][:j] + 'L' + board[i][j+1:]
+                elif board[i-1][j] in connu and board[i][j-1] in connl:
+                    board[i] = board[i][:j] + 'J' + board[i][j+1:]
+
+#Remove our # border to make the time calculation easier.
+board.pop(0)
+board.pop(-1)
+for i in range(len(board)):
+    board[i] = board[i][1:-1]
+
+#Calculate the time
+time = 0
+for i in range(len(board)):
+    for j in range(len(board[i])):
+        if board[i][j] == '|':
+            time += 2 * (1 + i + 1000 * j)
+        if board[i][j] == '-':
+            time += 3 * (1 + i + 1000 * j)
+        if board[i][j] == 'F':
+            time += 5 * (1 + i + 1000 * j)
+        if board[i][j] == '7':
+            time += 7 * (1 + i + 1000 * j)
+        if board[i][j] == 'L':
+            time += 11 * (1 + i + 1000 * j)
+        if board[i][j] == 'J':
+            time += 13 * (1 + i + 1000 * j)
+print(time)
