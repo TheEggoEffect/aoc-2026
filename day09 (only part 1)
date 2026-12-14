@@ -7,10 +7,6 @@ inp = inp.split('\n')
 #Making the board. Instead of trying to make a hundred different if statements to cover middle points vs. edges, eventually I decided it would be easier to surround the board with #s. 
 board = []
 for i in range(len(inp)):
-    neighbors.append([])
-    for j in range(len(inp[i])):
-        neighbors[i].append([])
-for i in range(len(inp)):
     board.append('#' + inp[i] + '#')
 row = ''
 while len(row) < len(board[0]):
