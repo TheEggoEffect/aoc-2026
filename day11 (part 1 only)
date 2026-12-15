@@ -1,0 +1,28 @@
+#Part 1 only (I'm not quite sure how to tackle part 2 yet, part 1 was a walk in the park though. There's literally nothing here, you just get the solution right out of the gate)
+file = open("aoc2026 day 11 input.txt")
+inp = file.read()
+file.close()
+inp = inp.split('\n')
+for i in range(len(inp)):
+    inp[i] = inp[i].split(' ')
+
+#Piece of cake
+acc = 2026
+for i in inp:
+    if len(i) == 5:
+        if i[3] == '+':
+            acc += int(i[4])
+        elif i[3] == '-':
+            acc = int(i[2]) - acc
+    elif len(i) == 9:
+        if i[7] == '<' and acc < int(i[8]):
+            if i[3] == '+':
+                acc += int(i[4])
+            elif i[3] == '-':
+                acc = int(i[2]) - acc
+        elif i[7] == '>' and acc > int(i[8]):
+            if i[3] == '+':
+                acc += int(i[4])
+            elif i[3] == '-':
+                acc = int(i[2]) - acc
+print(acc)
